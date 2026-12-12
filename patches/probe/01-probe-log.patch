@@ -1,5 +1,5 @@
 diff --git a/app/ui/src/main/AndroidManifest.xml b/app/ui/src/main/AndroidManifest.xml
-index 3ae68a9..7de14b5 100644
+index 3ae68a9a..7de14b5b 100644
 --- a/app/ui/src/main/AndroidManifest.xml
 +++ b/app/ui/src/main/AndroidManifest.xml
 @@ -87,6 +87,19 @@
@@ -23,7 +23,7 @@ index 3ae68a9..7de14b5 100644
              android:name=".launcher.ImportThemeActivity"
              android:excludeFromRecents="true"
 diff --git a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/LauncherActivity.kt b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/LauncherActivity.kt
-index b871503..b39ba0e 100644
+index b8715035..b39ba0e0 100644
 --- a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/LauncherActivity.kt
 +++ b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/LauncherActivity.kt
 @@ -3,6 +3,7 @@ package de.mm20.launcher2.ui.launcher
@@ -47,7 +47,7 @@ index b871503..b39ba0e 100644
          }
      }
 diff --git a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/SharedLauncherActivity.kt b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/SharedLauncherActivity.kt
-index 8f8392b..f050e64 100644
+index 8f8392b8..f050e640 100644
 --- a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/SharedLauncherActivity.kt
 +++ b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/SharedLauncherActivity.kt
 @@ -34,7 +34,13 @@ import androidx.compose.ui.graphics.graphicsLayer
@@ -171,18 +171,18 @@ index 8f8392b..f050e64 100644
  
      override fun onSaveInstanceState(outState: Bundle) {
 diff --git a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/scaffold/LauncherScaffold.kt b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/scaffold/LauncherScaffold.kt
-index 9ab3f03..1788a68 100644
+index 2ca0e931..d98ef1e2 100644
 --- a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/scaffold/LauncherScaffold.kt
 +++ b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/scaffold/LauncherScaffold.kt
-@@ -85,6 +85,7 @@ import androidx.compose.ui.input.pointer.pointerInput
+@@ -102,6 +102,7 @@ import androidx.compose.ui.input.pointer.pointerInput
  import androidx.compose.ui.platform.LocalDensity
  import androidx.compose.ui.platform.LocalHapticFeedback
  import androidx.compose.ui.platform.LocalView
 +import de.mm20.launcher2.ui.probe.ProbeLog
  import androidx.compose.ui.platform.LocalViewConfiguration
- import androidx.compose.ui.unit.Dp
- import androidx.compose.ui.unit.IntOffset
-@@ -572,6 +573,7 @@ internal class LauncherScaffoldState(
+ import androidx.compose.ui.res.painterResource
+ import androidx.compose.ui.res.stringResource
+@@ -619,6 +620,7 @@ internal class LauncherScaffoldState(
       */
      suspend fun onDragStopped(velocity: Velocity, disallowPageChange: Boolean = false) {
          isDragged = false
@@ -190,7 +190,7 @@ index 9ab3f03..1788a68 100644
          if (isLocked || currentZOffset > 0f) return
          val velocity = when {
              !isAtTop && !isAtBottom -> velocity.copy(y = 0f)
-@@ -765,6 +767,7 @@ internal class LauncherScaffoldState(
+@@ -811,6 +813,7 @@ internal class LauncherScaffoldState(
       * End the predictive back gesture and return to the home page.
       */
      suspend fun onPredictiveBackEnd() {
@@ -198,7 +198,7 @@ index 9ab3f03..1788a68 100644
          navigateBack()
      }
  
-@@ -791,6 +794,7 @@ internal class LauncherScaffoldState(
+@@ -837,6 +840,7 @@ internal class LauncherScaffoldState(
      }
  
      private suspend fun performTapGesture(gesture: Gesture) {
@@ -206,7 +206,7 @@ index 9ab3f03..1788a68 100644
          val component = config[gesture]?.component ?: return
  
          if (component.hapticFeedback) onHapticFeedback(HapticFeedbackType.LongPress)
-@@ -1098,18 +1102,28 @@ internal fun LauncherScaffold(
+@@ -1146,18 +1150,28 @@ internal fun LauncherScaffold(
  
              lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                  try {
@@ -235,7 +235,7 @@ index 9ab3f03..1788a68 100644
                              if (state.currentComponent?.survivesPause != true) {
                                  state.reset()
                              }
-@@ -1251,6 +1265,10 @@ internal fun LauncherScaffold(
+@@ -1299,6 +1313,10 @@ internal fun LauncherScaffold(
                          )
                          touchedSystemGestureZone.value =
                              down.position.y > size.height - systemGestureZoneHeight
@@ -247,24 +247,29 @@ index 9ab3f03..1788a68 100644
                  }
                  .nestedScroll(nestedScrollConnection)
 diff --git a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/search/common/grid/GridItem.kt b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/search/common/grid/GridItem.kt
-index 54efac0..6fc390a 100644
+index abe5e45e..f8e1e3c9 100644
 --- a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/search/common/grid/GridItem.kt
 +++ b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/search/common/grid/GridItem.kt
-@@ -33,7 +33,9 @@ import androidx.compose.runtime.remember
+@@ -33,7 +33,10 @@ import androidx.compose.runtime.remember
  import androidx.compose.runtime.setValue
  import androidx.compose.ui.Alignment
  import androidx.compose.ui.Modifier
 +import android.os.SystemClock
  import androidx.compose.ui.draw.alpha
 +import de.mm20.launcher2.ui.probe.ProbeLog
++import kotlinx.coroutines.delay
  import androidx.compose.ui.hapticfeedback.HapticFeedbackType
  import androidx.compose.ui.input.pointer.pointerInput
  import androidx.compose.ui.layout.boundsInWindow
-@@ -132,6 +134,13 @@ fun GridItem(
+@@ -132,6 +135,17 @@ fun GridItem(
      ) {
          val badge by viewModel.badge.collectAsStateWithLifecycle()
          val icon by viewModel.icon.collectAsStateWithLifecycle()
 +        val composedAt = remember { SystemClock.uptimeMillis() }
++        LaunchedEffect(item.key) {
++            delay(1000)
++            if (icon == null) ProbeLog.log("icons", "no icon after 1 s ${item.label}")
++        }
 +        LaunchedEffect(icon != null) {
 +            if (icon != null) {
 +                val waited = SystemClock.uptimeMillis() - composedAt
@@ -275,7 +280,7 @@ index 54efac0..6fc390a 100644
  
          val windowSize = LocalWindowSize.current
 diff --git a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/transitions/EnterHomeTransitionManager.kt b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/transitions/EnterHomeTransitionManager.kt
-index 3481c6b..81a8aa5 100644
+index 3481c6ba..81a8aa5f 100644
 --- a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/transitions/EnterHomeTransitionManager.kt
 +++ b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/transitions/EnterHomeTransitionManager.kt
 @@ -18,6 +18,7 @@ import androidx.core.graphics.toRectF
@@ -334,7 +339,7 @@ index 3481c6b..81a8aa5 100644
          } catch (e: Exception) {
              Log.e("EnterHomeTransition", "Cannot show the icon surface", e)
 diff --git a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/transitions/GestureNavIconSurface.kt b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/transitions/GestureNavIconSurface.kt
-index 0aad3cc..d5155ca 100644
+index 0aad3cc5..d5155ca3 100644
 --- a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/transitions/GestureNavIconSurface.kt
 +++ b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/transitions/GestureNavIconSurface.kt
 @@ -9,6 +9,7 @@ import android.graphics.RectF
@@ -417,7 +422,7 @@ index 0aad3cc..d5155ca 100644
                  holder.unlockCanvasAndPost(canvas)
              }
 diff --git a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/transitions/IconSnapshot.kt b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/transitions/IconSnapshot.kt
-index 7382639..c028918 100644
+index 73826398..c0289185 100644
 --- a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/transitions/IconSnapshot.kt
 +++ b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/transitions/IconSnapshot.kt
 @@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
@@ -444,9 +449,79 @@ index 7382639..c028918 100644
              onSnapshot(null)
          }
      }
+diff --git a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/clock/parts/FavoritesPartProvider.kt b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/clock/parts/FavoritesPartProvider.kt
+index 6e083e03..99462e31 100644
+--- a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/clock/parts/FavoritesPartProvider.kt
++++ b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/clock/parts/FavoritesPartProvider.kt
+@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
+ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.wrapContentHeight
+ import androidx.compose.runtime.Composable
++import androidx.compose.runtime.DisposableEffect
++import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.collectAsState
+ import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.remember
+@@ -13,6 +15,7 @@ import de.mm20.launcher2.preferences.ui.UiSettings
+ import de.mm20.launcher2.searchable.PinnedLevel
+ import de.mm20.launcher2.services.favorites.FavoritesService
+ import de.mm20.launcher2.ui.launcher.search.common.grid.SearchResultGrid
++import de.mm20.launcher2.ui.probe.ProbeLog
+ import de.mm20.launcher2.widgets.CalendarWidget
+ import de.mm20.launcher2.widgets.WidgetRepository
+ import kotlinx.coroutines.flow.Flow
+@@ -51,6 +54,13 @@ class FavoritesPartProvider : PartProvider, KoinComponent {
+             )
+         }.collectAsState(emptyList())
+ 
++        DisposableEffect(Unit) {
++            ProbeLog.log("dock", "composed")
++            onDispose { ProbeLog.log("dock", "removed") }
++        }
++        LaunchedEffect(columns, dockRows, favorites.size) {
++            ProbeLog.log("dock", "columns=$columns rows=$dockRows apps=${favorites.size}")
++        }
+ 
+         Column(
+             modifier = Modifier
+diff --git a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/favorites/AppsWidget.kt b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/favorites/AppsWidget.kt
+index f8b49eb3..33fab371 100644
+--- a/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/favorites/AppsWidget.kt
++++ b/app/ui/src/main/java/de/mm20/launcher2/ui/launcher/widgets/favorites/AppsWidget.kt
+@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
+ import androidx.compose.foundation.layout.padding
+ import androidx.compose.foundation.rememberScrollState
+ import androidx.compose.runtime.Composable
++import androidx.compose.runtime.DisposableEffect
+ import androidx.compose.runtime.LaunchedEffect
+ import androidx.compose.runtime.collectAsState
+ import androidx.compose.runtime.getValue
+@@ -17,6 +18,7 @@ import de.mm20.launcher2.ui.R
+ import de.mm20.launcher2.ui.common.FavoritesTagSelector
+ import de.mm20.launcher2.ui.component.Banner
+ import de.mm20.launcher2.ui.launcher.search.common.grid.SearchResultGrid
++import de.mm20.launcher2.ui.probe.ProbeLog
+ import de.mm20.launcher2.widgets.AppsWidget
+ 
+ @Composable
+@@ -36,6 +38,14 @@ fun AppsWidget(widget: AppsWidget) {
+         viewModel.updateWidget(widget)
+     }
+ 
++    DisposableEffect(Unit) {
++        ProbeLog.log("apps", "widget composed")
++        onDispose { ProbeLog.log("apps", "widget removed") }
++    }
++    LaunchedEffect(favorites.size) {
++        ProbeLog.log("apps", "widget apps=${favorites.size}")
++    }
++
+     Column(
+         modifier = Modifier.padding(vertical = 4.dp)
+     ) {
 diff --git a/app/ui/src/main/java/de/mm20/launcher2/ui/probe/ProbeExportActivity.kt b/app/ui/src/main/java/de/mm20/launcher2/ui/probe/ProbeExportActivity.kt
 new file mode 100644
-index 0000000..d67d021
+index 00000000..d67d0216
 --- /dev/null
 +++ b/app/ui/src/main/java/de/mm20/launcher2/ui/probe/ProbeExportActivity.kt
 @@ -0,0 +1,31 @@
@@ -483,7 +558,7 @@ index 0000000..d67d021
 +}
 diff --git a/app/ui/src/main/java/de/mm20/launcher2/ui/probe/ProbeLog.kt b/app/ui/src/main/java/de/mm20/launcher2/ui/probe/ProbeLog.kt
 new file mode 100644
-index 0000000..b321cf7
+index 00000000..b321cf76
 --- /dev/null
 +++ b/app/ui/src/main/java/de/mm20/launcher2/ui/probe/ProbeLog.kt
 @@ -0,0 +1,100 @@
@@ -588,10 +663,10 @@ index 0000000..b321cf7
 +    }
 +}
 diff --git a/data/applications/src/main/java/de/mm20/launcher2/applications/AppRepository.kt b/data/applications/src/main/java/de/mm20/launcher2/applications/AppRepository.kt
-index 1953f01..9842cd5 100644
+index 8f5a5047..f031909e 100644
 --- a/data/applications/src/main/java/de/mm20/launcher2/applications/AppRepository.kt
 +++ b/data/applications/src/main/java/de/mm20/launcher2/applications/AppRepository.kt
-@@ -218,7 +218,7 @@ internal class AppRepositoryImpl(
+@@ -139,7 +139,7 @@ internal class AppRepositoryImpl(
      ): LauncherApp? {
          if (launcherActivityInfo.applicationInfo.packageName == context.packageName && !context.packageName.endsWith(
                  ".debug"
