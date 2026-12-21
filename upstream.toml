@@ -3,8 +3,8 @@
 
 [upstream]
 slug = "MM2-0/Kvaesitso"
-tag = "v1.42.1"
-sha = "6f14a0d046014ee04c6653370b0c748fe66de976"
+tag = "v1.42.2"
+sha = "25c111b53de1485fa2dd815cf4b4f83a6cb36c4d"
 
 [build]
 java = 17
